@@ -2,6 +2,7 @@
 
 from numbers import Integral
 import random
+from time import perf_counter
 
 import numpy as np
 from sklearn.decomposition import PCA
@@ -144,3 +145,21 @@ def validate_clusters(clusters, n_balls, n_clusters=None):
     return (n_clusters is None or len(clusters) == n_clusters) and _is_partition(
         clusters, n_balls
     )
+
+
+def measure_runtime(func, *args, **kwargs):
+    """
+    Đo thời gian thực thi bằng perf_counter.
+
+    Parameters:
+        func: Hàm cần thực thi.
+        args: Tham số vị trí.
+        kwargs: Tham số từ khóa.
+
+    Returns:
+        result: Kết quả thực thi.
+        runtime: Thời gian tính bằng giây.
+    """
+    start = perf_counter()
+    result = func(*args, **kwargs)
+    return result, perf_counter() - start
