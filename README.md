@@ -32,9 +32,9 @@ cluster-gbct/
 │   ├── gbct.py                   # Core GBCT implementation from scratch (Coarse/Fine splitting, Center Consistency, Merging)
 │   ├── adaptive_gbct.py          # Parameter-free Adaptive GBCT variant (automatic K detection)
 │   ├── baselines.py              # Wrappers for baseline algorithms (KM, DBSCAN, DP, SC, AC, etc.)
-│   ├── data.py                   # Data loaders and preprocessing utilities (synthetic generators, UCI, HF/Kaggle datasets)
+│   ├── data.py                   # Paper datasets, local CSV, Hugging Face/Kaggle loading and preprocessing
 │   ├── metrics.py                # Clustering evaluation metrics (ACC with Hungarian matching, NMI, ARI, Silhouette, etc.)
-│   └── utils.py                  # Visualization helpers (2D granular-ball plots), random seed setup, and W&B logging
+│   └── utils.py                  # Visualization, random seed setup, and partition checks
 └── data/                         # Local storage for small datasets (large datasets hosted on Hugging Face or Kaggle)
     ├── synthetic/
     ├── real/
@@ -48,8 +48,25 @@ implementation must be defined clearly so the notebooks can utilize them.*
 
 ## SETUP GUIDE
 
+Load paper datasets from `data/` using IDs `A`–`O`, `cell`, `soybean`,
+`mushroom`, `overlap1`–`overlap4`, and `noise1`–`noise6`.
+
+```python
+from src.data import load_dataset, normalize_data
+
+X, y = load_dataset("data/synthetic/A_y.csv")
+X = normalize_data(X, method="none")
+```
+
+Benchmark IDs such as `load_dataset("A")` and paths relative to `data/`
+such as `load_dataset("synthetic/A_y.csv")` also work.
+
+Soybean uses `data/real/soybean.csv` when available. Otherwise the loader reads
+both `soybean_train.csv` and `soybean_test.csv` together before encoding features.
 
 ## TESTING GUIDE
 
+See the [GBCT handoff and benchmark guide](docs/README.md) to run the three
+pytest cases and generate figures for the synthetic, noise, and overlap datasets.
 
 ## MOLAB and W&B

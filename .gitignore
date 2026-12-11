@@ -1,2 +1,4 @@
 .venv/
 data/*
+/artifacts/gbct-synthetic/
+/artifacts/gbct-benchmark/
