@@ -1,20 +1,19 @@
 import csv
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
 import pytest
 from sklearn.cluster import AgglomerativeClustering, DBSCAN, KMeans, SpectralClustering
+from sklearn.datasets import load_digits
 
 from src.data import DEFAULT_DATA_DIR, load_dataset, normalize_data
 from src.baselines import run_baseline
 from src.model import gbct
 from src.metrics import evaluate_clustering
-from src.utils import (
-    validate_granular_balls,
-    validate_clusters,
-    plot_gbct_pipeline,
-)
+
+NEW_DATASETS = None
 
 # - [ ] **Notebook 3 (`03_new_dataset.py`) - Đánh giá trên tập dữ liệu mới:**
 #   - [ ] Chọn ít nhất 1 tập dữ liệu công khai trên Kaggle hoặc Hugging Face không có trong bài báo gốc (ví dụ: dữ liệu phân cụm hình học phức tạp mới, dữ liệu y tế/sinh học nhiều chiều, hoặc tập đặc trưng ảnh/văn bản đã trích xuất).
@@ -22,12 +21,27 @@ from src.utils import (
 #   - [ ] Phân tích sâu kết quả: đánh giá khả năng tổng quát hóa của GBCT khi hoạt động ngoài phạm vi dữ liệu của tác giả.
 
 def run_new_datasets():
-    """Return loaded datasets, per-method runtimes in seconds, and metric scores."""
-    datasets = {}
-    for path in sorted((DEFAULT_DATA_DIR / "new").glob("*.csv")):
-        if not path.is_file():
-            continue
+    """Evaluate the CSV filenames in NEW_DATASETS, or all new datasets if it is None.
 
+    Return loaded datasets, per-method runtimes in seconds, and metric scores.
+    """
+    new_data_dir = DEFAULT_DATA_DIR / "new"
+    digits_path = new_data_dir / "digits.csv"
+    if (NEW_DATASETS is None or digits_path.name in NEW_DATASETS) and not digits_path.exists():
+        new_data_dir.mkdir(parents=True, exist_ok=True)
+        digits = load_digits(as_frame=True).frame.astype(np.uint8)
+        with TemporaryDirectory(dir=new_data_dir) as temp_dir:
+            temp_path = Path(temp_dir) / digits_path.name
+            digits.to_csv(temp_path, index=False)
+            temp_path.replace(digits_path)
+
+    if NEW_DATASETS is None:
+        dataset_paths = sorted(path for path in new_data_dir.glob("*.csv") if path.is_file())
+    else:
+        dataset_paths = (new_data_dir / name for name in NEW_DATASETS)
+
+    datasets = {}
+    for path in dataset_paths:
         with path.open(encoding="utf-8-sig", newline="") as csv_file:
             columns = [name.strip().casefold() for name in next(csv.reader(csv_file), [])]
 
