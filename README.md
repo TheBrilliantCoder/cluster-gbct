@@ -62,7 +62,7 @@ Benchmark IDs such as `load_dataset("A")` and paths relative to `data/`
 such as `load_dataset("synthetic/A_y.csv")` also work.
 
 Soybean is loaded from `data/real/soybean-large.data` + `soybean-large.test`
-(683 samples, 19 classes). See "Lưu ý về src" below for the `?` missing-value issue.
+(683 samples, 19 classes). See [docs/notes.md](docs/notes.md#src) for the `?` missing-value issue.
 
 ## TESTING GUIDE
 
@@ -101,15 +101,4 @@ Chạy `uv sync --group dev` (có `python-dotenv` để đọc `.env`), sao ché
 
 **Không bao giờ commit API key** (kiểm tra `.env` nằm trong `.gitignore`, không dán key vào notebook).
 
-### Lưu ý về Notebook 3
-
-Notebook 3 dùng 5.000 mẫu từ tập test MNIST trên Hugging Face (`ylecun/mnist`, đọc qua `hf://`), nên đã đáp ứng yêu cầu dữ liệu ngoài paper từ Kaggle/HF. Notebook đã có cell thiết lập dùng chung như notebook 1–2 (chạy được trên Colab, log W&B lên CoreWeave với group `new-dataset`). Còn các việc sau:
-
-- (a) Kết quả ghi vào `artifacts/gbct-new/`, thư mục này bị `.gitignore` bỏ qua nên kết quả không được commit.
-- (b) Chỉ chạy một seed (42).
-- (c) Output đang lưu trong notebook là từ lần chạy trước khi thêm cell thiết lập; phần log W&B chưa được chạy thử.
-
-### Lưu ý về src
-
-- `src.data.load_dataset` chưa nạp được `mushroom` và `soybean` (đọc `?` thành NaN rồi `_encode_features` từ chối NaN). Notebook 1 dùng hàm `load_paper_dataset` để giữ `?` như một hạng mục riêng.
-- `gbct(..., n_clusters=K)` báo lỗi khi số hạt cầu hợp lệ < K, trừ khi truyền `ensure_cluster_capacity=True` (Notebook 1 và NB02-C đã bật).
+Các lưu ý về notebook và src: xem [docs/notes.md](docs/notes.md).
