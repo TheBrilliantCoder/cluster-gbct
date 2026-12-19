@@ -73,9 +73,9 @@ pytest cases and generate figures for the synthetic, noise, and overlap datasets
 
 | Notebook | Open in Colab | W&B |
 | --- | --- | --- |
-| 01 – Main experiments | [Open](https://colab.research.google.com/github/TheBrilliantCoder/cluster-gbct/blob/main/notebooks/01_main_experiments.ipynb) | (link project W&B) |
-| 02 – Ablation study | [Open](https://colab.research.google.com/github/TheBrilliantCoder/cluster-gbct/blob/main/notebooks/02_ablation_study.ipynb) | (link project W&B) |
-| 03 – New dataset | [Open](https://colab.research.google.com/github/TheBrilliantCoder/cluster-gbct/blob/main/notebooks/03_new_dataset.ipynb) | (link project W&B) |
+| 01 – Main experiments | [Open](https://colab.research.google.com/github/TheBrilliantCoder/cluster-gbct/blob/main/notebooks/01_main_experiments.ipynb) | [cluster-gbct](https://forge.coreweave.com/wandb/nguyenthanhtruc-hcmus/cluster-gbct) |
+| 02 – Ablation study | [Open](https://colab.research.google.com/github/TheBrilliantCoder/cluster-gbct/blob/main/notebooks/02_ablation_study.ipynb) | [cluster-gbct](https://forge.coreweave.com/wandb/nguyenthanhtruc-hcmus/cluster-gbct) |
+| 03 – New dataset | [Open](https://colab.research.google.com/github/TheBrilliantCoder/cluster-gbct/blob/main/notebooks/03_new_dataset.ipynb) | [cluster-gbct](https://forge.coreweave.com/wandb/nguyenthanhtruc-hcmus/cluster-gbct) |
 
 *Các link Colab chỉ hoạt động sau khi các notebook đã được merge vào `main`
 (cell thiết lập clone nhánh `main`).*
@@ -83,18 +83,21 @@ pytest cases and generate figures for the synthetic, noise, and overlap datasets
 ### Chạy trên Colab
 
 1. Mở link Open-in-Colab của notebook ở bảng trên.
-2. Mở tab Secrets (biểu tượng chìa khóa) và thêm 3 secret:
-   - `WANDB_API_KEY`: lấy tại https://wandb.ai/authorize
-   - `WANDB_ENTITY`: tên team của project W&B dùng chung
-   - `WANDB_PROJECT`: tên project W&B
+2. Mở tab Secrets (biểu tượng chìa khóa) và thêm 4 secret:
+   - `WANDB_API_KEY`: lấy trong phần cài đặt tài khoản trên forge.coreweave.com → API keys
+   - `WANDB_ENTITY`: `nguyenthanhtruc-hcmus`
+   - `WANDB_PROJECT`: `cluster-gbct`
+   - `WANDB_BASE_URL`: `https://api.forge.coreweave.com`
+
+   Notebook 01/02 chỉ bắt buộc `WANDB_API_KEY` (ba biến còn lại đã có giá trị mặc định), còn Notebook 03 cần đủ cả 4 biến trong `.env`.
 3. Bật "Notebook access" cho từng secret.
 4. Chọn Runtime ▸ Run all. Cell đầu tiên clone repo, cài `wandb` và đọc các secret;
    W&B tự bật khi có `WANDB_API_KEY`, nếu không có thì notebook vẫn chạy và bỏ qua W&B.
 
 ### Chạy local
 
-Sao chép `.env.example` thành `.env`, điền `WANDB_API_KEY`, `WANDB_ENTITY`,
-`WANDB_PROJECT`, rồi mở notebook bên trong repo.
+Chạy `uv sync --group dev` (cần `python-dotenv` cho Notebook 03), sao chép `.env.example` thành `.env`,
+điền `WANDB_API_KEY`, `WANDB_ENTITY`, `WANDB_PROJECT`, `WANDB_BASE_URL`, rồi mở notebook bên trong repo.
 
 **Không bao giờ commit API key** (kiểm tra `.env` nằm trong `.gitignore`, không dán key vào notebook).
 
