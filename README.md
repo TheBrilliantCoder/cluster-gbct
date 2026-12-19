@@ -105,13 +105,12 @@ Chạy `uv sync --group dev` (cần `python-dotenv` cho Notebook 03), sao chép 
 
 Notebook 3 chưa được cập nhật theo notebook 1–2, còn các việc sau:
 
-- (a) Chưa có cell thiết lập Colab dùng chung: notebook yêu cầu chạy bên trong repo và đọc `.env` bằng python-dotenv, nên chưa chạy được trên Colab.
+Notebook 3 dùng 5.000 mẫu từ tập test MNIST trên Hugging Face (`ylecun/mnist`, đọc qua `hf://`), nên đã đáp ứng yêu cầu dữ liệu ngoài paper từ Kaggle/HF. Còn các việc sau:
+
+- (a) Chưa có cell thiết lập Colab dùng chung: notebook yêu cầu chạy bên trong repo và `import dotenv`, nên chưa chạy được trên Colab (Colab không tự clone repo và không có `.env`).
 - (b) Kết quả ghi vào `artifacts/gbct-new/`, thư mục này bị `.gitignore` bỏ qua nên kết quả không được commit.
-- (c) Checklist yêu cầu dữ liệu từ Kaggle/Hugging Face nhưng Digits được nạp từ `sklearn`; cần nguồn Kaggle/HF hoặc ít nhất link nguồn dữ liệu.
-- (d) Phần mô tả ghi "trên cả hai tập dữ liệu" nhưng chỉ dùng Digits.
-- (e) Chỉ chạy một seed (42).
-- (f) Adaptive GBCT gộp toàn bộ Digits thành 1 cụm; cần kiểm tra có phải lỗi của `estimate_optimal_clusters` hay không trước khi kết luận là hạn chế của thuật toán.
-- (g) Log W&B ở đây theo cách riêng (mỗi phương pháp một run) và chưa được chạy thử.
+- (c) Chỉ chạy một seed (42).
+- (d) `wandb.login()` không truyền `host`, nên cần đặt `WANDB_BASE_URL` trong `.env` để log lên CoreWeave; W&B chỉ bật khi có `WANDB_PROJECT`. Phần log W&B chưa được chạy thử.
 
 ### Lưu ý về src
 
