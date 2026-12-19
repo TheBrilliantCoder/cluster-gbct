@@ -18,15 +18,15 @@
 
 ```text
 cluster-gbct/
-├── README.md                     # Project index: team members, task assignments, setup guide, and Molab / W&B mapping table
+├── README.md                     # Project index: team members, task assignments, setup guide, and Colab / W&B mapping table
 ├── Report.pdf                    # Final IEEE conference format report (10–15 pages) placed at the root level
-├── requirements.txt              # Python 3.9+ dependencies (numpy, scipy, scikit-learn, marimo, wandb, matplotlib, etc.)
+├── requirements.txt              # Python 3.9+ dependencies (numpy, scipy, scikit-learn, wandb, matplotlib, etc.)
 ├── paper/
 │   └── GBCT.pdf                  # Original GBCT paper PDF
 ├── notebooks/
-│   ├── 01_main_experiments.py    # Marimo notebook: Main reproduction (Synthetic, Real, Overlapping, Noise datasets)
-│   ├── 02_ablation_study.py      # Marimo notebook: Custom ablation study (e.g., center consistency threshold / noise filtering)
-│   └── 03_new_dataset.py         # Marimo notebook: Evaluation & analysis on an external/new dataset
+│   ├── 01_main_experiments.ipynb # Jupyter notebook (run on Colab): Main reproduction (Synthetic, Real, Overlapping, Noise datasets)
+│   ├── 02_ablation_study.ipynb   # Jupyter notebook (run on Colab): Custom ablation study (e.g., center consistency threshold / noise filtering)
+│   └── 03_new_dataset.ipynb      # Jupyter notebook (run on Colab): Evaluation & analysis on an external/new dataset
 ├── src/
 │   ├── __init__.py
 │   ├── gbct.py                   # Core GBCT implementation from scratch (Coarse/Fine splitting, Center Consistency, Merging)
@@ -61,12 +61,58 @@ X = normalize_data(X, method="none")
 Benchmark IDs such as `load_dataset("A")` and paths relative to `data/`
 such as `load_dataset("synthetic/A_y.csv")` also work.
 
-Soybean uses `data/real/soybean.csv` when available. Otherwise the loader reads
-both `soybean_train.csv` and `soybean_test.csv` together before encoding features.
+Soybean is loaded from `data/real/soybean-large.data` + `soybean-large.test`
+(683 samples, 19 classes). See "Lưu ý về src" below for the `?` missing-value issue.
 
 ## TESTING GUIDE
 
 See the [GBCT handoff and benchmark guide](docs/README.md) to run the three
 pytest cases and generate figures for the synthetic, noise, and overlap datasets.
 
-## MOLAB and W&B
+## COLAB and W&B
+
+| Notebook | Open in Colab | W&B |
+| --- | --- | --- |
+| 01 – Main experiments | [Open](https://colab.research.google.com/github/TheBrilliantCoder/cluster-gbct/blob/main/notebooks/01_main_experiments.ipynb) | [cluster-gbct](https://forge.coreweave.com/wandb/nguyenthanhtruc-hcmus/cluster-gbct) |
+| 02 – Ablation study | [Open](https://colab.research.google.com/github/TheBrilliantCoder/cluster-gbct/blob/main/notebooks/02_ablation_study.ipynb) | [cluster-gbct](https://forge.coreweave.com/wandb/nguyenthanhtruc-hcmus/cluster-gbct) |
+| 03 – New dataset | [Open](https://colab.research.google.com/github/TheBrilliantCoder/cluster-gbct/blob/main/notebooks/03_new_dataset.ipynb) | [cluster-gbct](https://forge.coreweave.com/wandb/nguyenthanhtruc-hcmus/cluster-gbct) |
+
+*Các link Colab chỉ hoạt động sau khi các notebook đã được merge vào `main`
+(cell thiết lập clone nhánh `main`).*
+
+### Chạy trên Colab
+
+1. Mở link Open-in-Colab của notebook ở bảng trên.
+2. Mở tab Secrets (biểu tượng chìa khóa) và thêm 4 secret:
+   - `WANDB_API_KEY`: lấy trong phần cài đặt tài khoản trên forge.coreweave.com → API keys
+   - `WANDB_ENTITY`: `nguyenthanhtruc-hcmus`
+   - `WANDB_PROJECT`: `cluster-gbct`
+   - `WANDB_BASE_URL`: `https://api.forge.coreweave.com`
+
+   Notebook 01/02 chỉ bắt buộc `WANDB_API_KEY` (ba biến còn lại đã có giá trị mặc định), còn Notebook 03 cần đủ cả 4 biến trong `.env`.
+3. Bật "Notebook access" cho từng secret.
+4. Chọn Runtime ▸ Run all. Cell đầu tiên clone repo, cài `wandb` và đọc các secret;
+   W&B tự bật khi có `WANDB_API_KEY`, nếu không có thì notebook vẫn chạy và bỏ qua W&B.
+
+### Chạy local
+
+Chạy `uv sync --group dev` (cần `python-dotenv` cho Notebook 03), sao chép `.env.example` thành `.env`,
+điền `WANDB_API_KEY`, `WANDB_ENTITY`, `WANDB_PROJECT`, `WANDB_BASE_URL`, rồi mở notebook bên trong repo.
+
+**Không bao giờ commit API key** (kiểm tra `.env` nằm trong `.gitignore`, không dán key vào notebook).
+
+### Lưu ý về Notebook 3 (chưa cập nhật)
+
+Notebook 3 chưa được cập nhật theo notebook 1–2, còn các việc sau:
+
+Notebook 3 dùng 5.000 mẫu từ tập test MNIST trên Hugging Face (`ylecun/mnist`, đọc qua `hf://`), nên đã đáp ứng yêu cầu dữ liệu ngoài paper từ Kaggle/HF. Còn các việc sau:
+
+- (a) Chưa có cell thiết lập Colab dùng chung: notebook yêu cầu chạy bên trong repo và `import dotenv`, nên chưa chạy được trên Colab (Colab không tự clone repo và không có `.env`).
+- (b) Kết quả ghi vào `artifacts/gbct-new/`, thư mục này bị `.gitignore` bỏ qua nên kết quả không được commit.
+- (c) Chỉ chạy một seed (42).
+- (d) `wandb.login()` không truyền `host`, nên cần đặt `WANDB_BASE_URL` trong `.env` để log lên CoreWeave; W&B chỉ bật khi có `WANDB_PROJECT`. Phần log W&B chưa được chạy thử.
+
+### Lưu ý về src
+
+- `src.data.load_dataset` chưa nạp được `mushroom` và `soybean` (đọc `?` thành NaN rồi `_encode_features` từ chối NaN). Notebook 1 dùng hàm `load_paper_dataset` để giữ `?` như một hạng mục riêng.
+- `gbct(..., n_clusters=K)` báo lỗi khi số hạt cầu hợp lệ < K, trừ khi truyền `ensure_cluster_capacity=True` (Notebook 1 và NB02-C đã bật).

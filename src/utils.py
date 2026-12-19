@@ -2,6 +2,7 @@
 
 from numbers import Integral
 import random
+from time import perf_counter
 
 import numpy as np
 from sklearn.decomposition import PCA
@@ -105,11 +106,22 @@ def plot_gbct_pipeline(X, result):
 
 
 def plot_merge_history(merge_history, title="Merge history", ax=None):
-    """Plot the distance of the weakest accepted merge against cluster count."""
+    """Plot 1/distance (the merge-similarity scale) against cluster count."""
     ax = _axes(ax)
-    steps = [step for step in merge_history if step["merge_similarity"] is not None]
-    distances = [1.0 / step["merge_similarity"] for step in steps]
-    ax.plot([step["n_clusters"] for step in steps], distances, marker="o")
+    steps = [
+        step for step in merge_history
+        if step.get("min_inter_cluster_distance") is not None
+    ]
+    similarities = []
+    for step in steps:
+        distance = float(step["min_inter_cluster_distance"])
+        if np.isinf(distance):
+            similarities.append(0.0)
+        elif distance == 0:
+            similarities.append(np.inf)
+        else:
+            similarities.append(1.0 / distance)
+    ax.plot([step["n_clusters"] for step in steps], similarities, marker="o")
     ax.xaxis.set_inverted(True)
     ax.set(xlabel="Clusters", ylabel="Merge distance", title=title)
     return ax
@@ -144,3 +156,21 @@ def validate_clusters(clusters, n_balls, n_clusters=None):
     return (n_clusters is None or len(clusters) == n_clusters) and _is_partition(
         clusters, n_balls
     )
+
+
+def measure_runtime(func, *args, **kwargs):
+    """
+    Đo thời gian thực thi bằng perf_counter.
+
+    Parameters:
+        func: Hàm cần thực thi.
+        args: Tham số vị trí.
+        kwargs: Tham số từ khóa.
+
+    Returns:
+        result: Kết quả thực thi.
+        runtime: Thời gian tính bằng giây.
+    """
+    start = perf_counter()
+    result = func(*args, **kwargs)
+    return result, perf_counter() - start

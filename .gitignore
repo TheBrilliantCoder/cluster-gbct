@@ -1,4 +1,22 @@
 .venv/
-data/*
 /artifacts/gbct-synthetic/
 /artifacts/gbct-benchmark/
+/artifacts/gbct-new/
+__pycache__/
+*.py[cod]
+*$py.class
+*.zip
+
+# Cache
+cache/
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Weights & Biases
+wandb/
+
+# Local environment and secrets
+.env
