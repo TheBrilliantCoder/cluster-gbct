@@ -15,7 +15,7 @@ M,synthetic,1427,2,4,0,1427,4,True,True
 N,synthetic,1016,2,4,0,1016,4,True,True
 O,synthetic,6698,2,5,0,6699,5,False,True
 cell,real,8681,2,20,0,8680,20,False,True
-soybean,real,376,121,19,0,682,3,False,False
+soybean,real,683,132,19,0,682,3,False,False
 mushroom,real,8124,117,2,0,8123,2,False,True
 overlap1,overlapping,788,2,7,0,788,7,True,True
 overlap2,overlapping,1280,2,3,0,1680,3,False,True
