@@ -89,28 +89,25 @@ pytest cases and generate figures for the synthetic, noise, and overlap datasets
    - `WANDB_PROJECT`: `cluster-gbct`
    - `WANDB_BASE_URL`: `https://api.forge.coreweave.com`
 
-   Notebook 01/02 chỉ bắt buộc `WANDB_API_KEY` (ba biến còn lại đã có giá trị mặc định), còn Notebook 03 cần đủ cả 4 biến trong `.env`.
+   Cả 3 notebook chỉ bắt buộc `WANDB_API_KEY` (ba biến còn lại đã có giá trị mặc định).
 3. Bật "Notebook access" cho từng secret.
 4. Chọn Runtime ▸ Run all. Cell đầu tiên clone repo, cài `wandb` và đọc các secret;
    W&B tự bật khi có `WANDB_API_KEY`, nếu không có thì notebook vẫn chạy và bỏ qua W&B.
 
 ### Chạy local
 
-Chạy `uv sync --group dev` (cần `python-dotenv` cho Notebook 03), sao chép `.env.example` thành `.env`,
+Chạy `uv sync --group dev` (có `python-dotenv` để đọc `.env`), sao chép `.env.example` thành `.env`,
 điền `WANDB_API_KEY`, `WANDB_ENTITY`, `WANDB_PROJECT`, `WANDB_BASE_URL`, rồi mở notebook bên trong repo.
 
 **Không bao giờ commit API key** (kiểm tra `.env` nằm trong `.gitignore`, không dán key vào notebook).
 
-### Lưu ý về Notebook 3 (chưa cập nhật)
+### Lưu ý về Notebook 3
 
-Notebook 3 chưa được cập nhật theo notebook 1–2, còn các việc sau:
+Notebook 3 dùng 5.000 mẫu từ tập test MNIST trên Hugging Face (`ylecun/mnist`, đọc qua `hf://`), nên đã đáp ứng yêu cầu dữ liệu ngoài paper từ Kaggle/HF. Notebook đã có cell thiết lập dùng chung như notebook 1–2 (chạy được trên Colab, log W&B lên CoreWeave với group `new-dataset`). Còn các việc sau:
 
-Notebook 3 dùng 5.000 mẫu từ tập test MNIST trên Hugging Face (`ylecun/mnist`, đọc qua `hf://`), nên đã đáp ứng yêu cầu dữ liệu ngoài paper từ Kaggle/HF. Còn các việc sau:
-
-- (a) Chưa có cell thiết lập Colab dùng chung: notebook yêu cầu chạy bên trong repo và `import dotenv`, nên chưa chạy được trên Colab (Colab không tự clone repo và không có `.env`).
-- (b) Kết quả ghi vào `artifacts/gbct-new/`, thư mục này bị `.gitignore` bỏ qua nên kết quả không được commit.
-- (c) Chỉ chạy một seed (42).
-- (d) `wandb.login()` không truyền `host`, nên cần đặt `WANDB_BASE_URL` trong `.env` để log lên CoreWeave; W&B chỉ bật khi có `WANDB_PROJECT`. Phần log W&B chưa được chạy thử.
+- (a) Kết quả ghi vào `artifacts/gbct-new/`, thư mục này bị `.gitignore` bỏ qua nên kết quả không được commit.
+- (b) Chỉ chạy một seed (42).
+- (c) Output đang lưu trong notebook là từ lần chạy trước khi thêm cell thiết lập; phần log W&B chưa được chạy thử.
 
 ### Lưu ý về src
 
