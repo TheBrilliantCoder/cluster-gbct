@@ -13,6 +13,7 @@ def test_acc_and_nmi_ignore_noise_predictions():
         y_pred,
         y_true=y_true,
         include_internal=False,
+        exclude_noise=True,
     )
 
     assert scores["acc"] == pytest.approx(1)
@@ -29,6 +30,7 @@ def test_acc_and_nmi_are_nan_when_all_predictions_are_noise():
         y_pred,
         y_true=y_true,
         include_internal=False,
+        exclude_noise=True,
     )
 
     assert np.isnan(scores["acc"])

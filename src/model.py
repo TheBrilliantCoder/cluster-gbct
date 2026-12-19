@@ -152,22 +152,42 @@ def split_granular_balls(
         balls = next_balls
 
 
-def detect_noise_balls(balls, noise_threshold=0.2):
-    """Flag singleton balls and balls below the finite-density cutoff."""
+def detect_noise_balls(
+    balls, noise_threshold=0.2,
+    density_mode="spherical", mark_singletons=True,
+):
+    """Flag balls below the density cutoff.
+
+    density_mode="spherical" uses |GB| / r^d (the paper pseudocode).
+    density_mode="linear" uses |GB| / r for direct comparison.
+    """
     if not balls or noise_threshold <= 0:
         return list(range(len(balls))), []
-    with np.errstate(divide="ignore"):
+    if density_mode not in {"spherical", "linear"}:
+        raise ValueError("density_mode must be 'spherical' or 'linear'.")
+    if density_mode == "linear":
         log_densities = np.fromiter(
-            (ball["log_density"] if "log_density" in ball else np.log(ball["density"])
+            (np.log(ball["n_samples"]) - np.log(ball["radius"])
+             if ball["radius"] > 0 else np.inf
              for ball in balls),
             dtype=float,
             count=len(balls),
         )
+    else:
+        with np.errstate(divide="ignore"):
+            log_densities = np.fromiter(
+                (ball["log_density"] if "log_density" in ball else np.log(ball["density"])
+                 for ball in balls),
+                dtype=float,
+                count=len(balls),
+            )
     finite = log_densities != np.inf  # Include zero densities (log density -inf).
     finite_log_densities = log_densities[finite]
     maximum = finite_log_densities.max(initial=-np.inf)
     noise = np.fromiter(
-        (ball.get("n_samples") == 1 for ball in balls), dtype=bool, count=len(balls),
+        (mark_singletons and ball.get("n_samples") == 1 for ball in balls),
+        dtype=bool,
+        count=len(balls),
     )
     if maximum != -np.inf:
         # Compute the log mean and cutoff relative to the largest finite density.
@@ -331,10 +351,7 @@ def compute_merge_history(clusters, ball_similarity_matrix):
 
 
 def estimate_optimal_clusters(merge_history):
-    """Pick the partition at the largest rise in nearest inter-cluster distance.
-
-    The earliest rise wins ties. With no rise, use the final partition.
-    """
+    """Pick the partition after the largest rise in merge distance (1 / S_max)."""
     if not merge_history or not merge_history[0]["n_clusters"]:
         raise ValueError("Adaptive GBCT requires a non-empty initial partition.")
     if "min_inter_cluster_distance" in merge_history[0]:
@@ -346,17 +363,26 @@ def estimate_optimal_clusters(merge_history):
             for step in merge_history[1:]
         )
 
-    best = merge_history[-1]
+    distance_steps = [(merge_history[0], merge_history[0]["min_inter_cluster_distance"])]
+    distance_steps.extend(
+        (step, step["min_inter_cluster_distance"] or 0.0)
+        for step in merge_history[1:]
+        if "min_inter_cluster_distance" in step
+    )
+    if len(distance_steps) < 2:
+        return merge_history[-1]["n_clusters"], merge_history[-1]["round"]
+
+    best_step = merge_history[-1]
     best_gap = 0.0
-    previous_distance = next(distances, None)
-    for step, distance in zip(merge_history[1:], distances):
-        if (distance is not None and previous_distance is not None
-                and distance > previous_distance):
-            gap = distance - previous_distance
+    for previous, step in zip(distance_steps, distance_steps[1:]):
+        before = previous[1]
+        after = step[1]
+        if before is not None and after is not None:
+            gap = after - before
             if gap > best_gap:
-                best, best_gap = step, gap
-        previous_distance = distance
-    return best["n_clusters"], best["round"]
+                best_gap = gap
+                best_step = step[0]
+    return best_step["n_clusters"], best_step["round"]
 
 
 def generate_labels(balls, clusters, n_samples):
@@ -415,33 +441,49 @@ def _ensure_cluster_capacity(X, balls, k, random_state):
 def gbct(
     X, n_clusters=None, n_initial_balls=None, consistency_threshold=0.7,
     noise_threshold=0.2, min_ball_size=2, random_state=42, enable_noise_filter=True,
+    ensure_cluster_capacity=False, restore_noise_balls=False,
+    density_mode="spherical", mark_singletons=True,
 ):
     """Run GBCT and return labels, granular-balls, merge history and timings.
 
-    None selects the adaptive merge-distance heuristic. If Algorithm 1 returns
-    fewer than an explicit K, extra 2-means splits can bypass its acceptance
-    criteria. If filtering leaves too few valid balls, reinstate the densest
-    noise balls to reach K or start adaptive merging. No feature scaling is
-    done internally.
+    None selects the adaptive merge-distance heuristic. Optional flags disable
+    or enable capacity refinement, noise restoration, singleton marking and
+    linear density. No feature scaling is done internally.
     """
     start = perf_counter()
     validate_model_input(X, n_clusters, n_initial_balls, consistency_threshold,
                          noise_threshold, min_ball_size)
     X = np.asarray(X, dtype=float)
     split_start = perf_counter()
-    balls = split_granular_balls(X, n_initial_balls, consistency_threshold,
-                                 min_ball_size, random_state)
-    if n_clusters is not None:
-        balls = _ensure_cluster_capacity(X, balls, n_clusters, random_state)
+    balls = split_granular_balls(
+        X, n_initial_balls, consistency_threshold, min_ball_size,
+        random_state,
+    )
+    if n_clusters is not None and ensure_cluster_capacity:
+        balls = _ensure_cluster_capacity(
+            X, balls, n_clusters, random_state,
+        )
     merge_start = perf_counter()
 
-    valid_ids, noise_ids = detect_noise_balls(balls, noise_threshold if enable_noise_filter else 0)
+    valid_ids, noise_ids = detect_noise_balls(
+        balls,
+        noise_threshold if enable_noise_filter else 0,
+        density_mode=density_mode,
+        mark_singletons=mark_singletons,
+    )
     min_valid_balls = n_clusters or 1
-    if len(valid_ids) < min_valid_balls:
+    if restore_noise_balls and len(valid_ids) < min_valid_balls:
         ranked = sorted(noise_ids, key=lambda i: -balls[i]["log_density"])
         reinstated = set(ranked[:min_valid_balls - len(valid_ids)])
         valid_ids = sorted([*valid_ids, *reinstated])
         noise_ids = [i for i in noise_ids if i not in reinstated]
+    if not valid_ids:
+        raise ValueError("No valid granular-balls remain after noise filtering.")
+    if n_clusters is not None and n_clusters > len(valid_ids):
+        raise ValueError(
+            "n_clusters exceeds the number of valid granular-balls; "
+            "enable ensure_cluster_capacity to refine the partition."
+        )
 
     distances = compute_boundary_distance_matrix([balls[i] for i in valid_ids])
     similarity = compute_ball_similarity_matrix(adjust_boundary_distances(distances))
