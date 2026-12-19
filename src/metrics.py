@@ -6,18 +6,34 @@ from sklearn import metrics
 from sklearn.metrics.cluster import contingency_matrix
 
 
-def clustering_accuracy(y_true, y_pred):
-    """Return ACC after optimal one-to-one matching of cluster and class IDs."""
+def _labels_for_metric(y_true, y_pred, metric_name, exclude_noise):
     y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
     if y_true.ndim != 1 or y_true.shape != y_pred.shape or not y_true.size:
-        raise ValueError("ACC requires two non-empty 1D label arrays of equal length.")
+        raise ValueError(f"{metric_name} requires two non-empty 1D label arrays of equal length.")
+    keep = y_pred != -1 if exclude_noise else np.ones(len(y_pred), dtype=bool)
+    return y_true[keep], y_pred[keep]
+
+def clustering_accuracy(y_true, y_pred, exclude_noise=False):
+    """Return ACC after matching labels.
+
+    Set exclude_noise=True to ignore noise predictions (-1).
+    """
+    y_true, y_pred = _labels_for_metric(y_true, y_pred, "ACC", exclude_noise)
+    if not y_true.size:
+        return np.nan
     counts = contingency_matrix(y_true, y_pred)
     rows, columns = linear_sum_assignment(counts, maximize=True)
     return float(counts[rows, columns].sum() / len(y_true))
 
 
-def normalized_mutual_information(y_true, y_pred):
-    """Return NMI with arithmetic averaging."""
+def normalized_mutual_information(y_true, y_pred, exclude_noise=False):
+    """Return NMI.
+
+    Set exclude_noise=True to ignore noise predictions (-1).
+    """
+    y_true, y_pred = _labels_for_metric(y_true, y_pred, "NMI", exclude_noise)
+    if not y_true.size:
+        return np.nan
     return float(metrics.normalized_mutual_info_score(
         y_true, y_pred, average_method="arithmetic"
     ))
@@ -43,25 +59,28 @@ def silhouette_score(X, y_pred):
 
 
 def davies_bouldin_index(X, y_pred):
-    """Return the Davies–Bouldin index, or NaN for an invalid cluster count."""
+    """Return the Davies-Bouldin index, or NaN for an invalid cluster count."""
     return _internal_score(metrics.davies_bouldin_score, X, y_pred)
 
 
 def calinski_harabasz_index(X, y_pred):
-    """Return the Calinski–Harabasz index, or NaN for an invalid cluster count."""
+    """Return the Calinski-Harabasz index, or NaN for an invalid cluster count."""
     return _internal_score(metrics.calinski_harabasz_score, X, y_pred)
 
 
-def evaluate_clustering(X, y_pred, y_true=None, include_internal=True):
+def evaluate_clustering(
+    X, y_pred, y_true=None, include_internal=True, exclude_noise=False,
+):
     """Return external metrics when labels are given and optional internal metrics.
 
-    All labels, including a baseline's noise label -1, are retained.
+    ACC and NMI include noise predictions (-1) by default. Set exclude_noise=True
+    to match the noise-exclusion convention.
     """
     scores = {}
     if y_true is not None:
         scores.update(
-            acc=clustering_accuracy(y_true, y_pred),
-            nmi=normalized_mutual_information(y_true, y_pred),
+            acc=clustering_accuracy(y_true, y_pred, exclude_noise),
+            nmi=normalized_mutual_information(y_true, y_pred, exclude_noise),
             ari=adjusted_rand_index(y_true, y_pred),
         )
     if include_internal:

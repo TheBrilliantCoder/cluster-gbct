@@ -109,7 +109,10 @@ def load_dataset(
         raise ValueError(f"Unsupported dataset source: {source!r}.")
 
     header = 0 if has_header is None or has_header else None
-    frames = (pd.read_csv(path, sep=delimiter, header=header) for path in paths)
+    frames = (
+        pd.read_csv(path, sep=delimiter, header=header, na_values=["?", ""])
+        for path in paths
+    )
     frame = next(frames) if len(paths) == 1 else pd.concat(frames, ignore_index=True)
     if infer_label and label_column is None:
         candidates = [column for column in frame.columns
@@ -125,6 +128,13 @@ def _local_paths(dataset_id, data_dir, paper):
     root = DEFAULT_DATA_DIR if Path(data_dir) == Path("data") else Path(data_dir).resolve()
     requested = Path(dataset_id)
     key = requested.stem.casefold().removesuffix("_y")
+    if key == "soybean":
+        split_names = tuple(path for path in (
+            root / "real" / "soybean-large.data",
+            root / "real" / "soybean-large.test",
+        ) if path.is_file())
+        if len(split_names) == 2:
+            return split_names, True, True
     group, filename = PAPER_FILES.get(key, (None, requested.name))
     if requested.parts[:1] == ("data",):
         path = root.joinpath(*requested.parts[1:])

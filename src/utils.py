@@ -106,11 +106,22 @@ def plot_gbct_pipeline(X, result):
 
 
 def plot_merge_history(merge_history, title="Merge history", ax=None):
-    """Plot the distance of the weakest accepted merge against cluster count."""
+    """Plot 1/distance (the merge-similarity scale) against cluster count."""
     ax = _axes(ax)
-    steps = [step for step in merge_history if step["merge_similarity"] is not None]
-    distances = [1.0 / step["merge_similarity"] for step in steps]
-    ax.plot([step["n_clusters"] for step in steps], distances, marker="o")
+    steps = [
+        step for step in merge_history
+        if step.get("min_inter_cluster_distance") is not None
+    ]
+    similarities = []
+    for step in steps:
+        distance = float(step["min_inter_cluster_distance"])
+        if np.isinf(distance):
+            similarities.append(0.0)
+        elif distance == 0:
+            similarities.append(np.inf)
+        else:
+            similarities.append(1.0 / distance)
+    ax.plot([step["n_clusters"] for step in steps], similarities, marker="o")
     ax.xaxis.set_inverted(True)
     ax.set(xlabel="Clusters", ylabel="Merge distance", title=title)
     return ax
