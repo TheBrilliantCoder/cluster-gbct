@@ -20,3 +20,9 @@ Notebook 3 dùng 5.000 mẫu từ tập test MNIST trên Hugging Face (`ylecun/m
 Project đúng là `nguyenthanhtruc-hcmus/cluster-gbct` (https://forge.coreweave.com/wandb/nguyenthanhtruc-hcmus/cluster-gbct), với các group `main-experiments`, `ablation`, `new-dataset`.
 
 Project `cluster-gbct-new-dataset` là project còn sót lại: NB03 cũ đọc `WANDB_PROJECT` từ môi trường với giá trị mặc định rỗng nên đã chạy với tên project khác. Commit 1c5ddb7 đã chuyển NB03 sang cell thiết lập dùng chung với mặc định `cluster-gbct`. Không dùng project cũ này.
+
+**API key (19/12/2026):** entity `nguyenthanhtruc-hcmus` chỉ nhận *organization API key*. Key cá nhân vẫn đăng nhập được nhưng `wandb.init` bị từ chối (`403: must use an organization API key to access this resource`), nên không có run nào được tạo. NB02 bắt lỗi này và chạy tiếp mà không báo, NB01/NB03 dừng lại. Cần tạo organization API key (owner của organization tạo trên forge.coreweave.com) rồi đặt vào `.env` hoặc Colab Secrets.
+
+## Chạy notebook bằng dòng lệnh
+
+`nbconvert` nằm trong group `dev`: chạy `uv sync --group dev` trước, rồi `uv run jupyter nbconvert --to notebook --execute --inplace notebooks/<tên>.ipynb`.
