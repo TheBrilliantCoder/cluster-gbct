@@ -1,4 +1,0 @@
-dataset,method,info,error
-cell,DBSCAN,"eps=0.01354, minpts=12 (grid (label-oracle))",
-soybean,DBSCAN,"eps=2.828, minpts=5 (grid (label-oracle))",
-mushroom,DBSCAN,"eps=1.414, minpts=3 (grid (label-oracle))",

@@ -1,5 +1,0 @@
-dataset,method,info,error
-overlap1,DBSCAN,"eps=1.802, minpts=12 (grid (label-oracle))",
-overlap2,DBSCAN,"eps=0.2897, minpts=24 (grid (label-oracle))",
-overlap3,DBSCAN,"eps=5.365, minpts=18 (grid (label-oracle))",
-overlap4,DBSCAN,"eps=0.2191, minpts=18 (grid (label-oracle))",

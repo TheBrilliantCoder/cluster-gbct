@@ -1,7 +1,5 @@
 .venv/
-/artifacts/gbct-synthetic/
-/artifacts/gbct-benchmark/
-/artifacts/gbct-new/
+/artifacts/
 __pycache__/
 *.py[cod]
 *$py.class
