@@ -1,7 +1,0 @@
-dataset,method,info,error
-noise1,DBSCAN,"eps=7.28, minpts=12 (grid (label-oracle))",
-noise2,DBSCAN,"eps=0.42, minpts=12 (grid (label-oracle))",
-noise3,DBSCAN,"eps=0.09012, minpts=12 (grid (label-oracle))",
-noise4,DBSCAN,"eps=0.1826, minpts=18 (grid (label-oracle))",
-noise5,DBSCAN,"eps=8.127, minpts=3 (grid (label-oracle))",
-noise6,DBSCAN,"eps=9.071, minpts=8 (grid (label-oracle))",
